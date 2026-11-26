@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>Telegram Triage G2</title>
+    <style>
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        /* ER brand dark-theme surface (#232323) + Neutral-200 text (#E5E5E5). */
+        background: #232323;
+        color: #E5E5E5;
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior: none;
+      }
+      #app {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 24px 20px 40px;
+        box-sizing: border-box;
+      }
+      h1 { font-size: 19px; margin: 0 0 4px; }
+      p.sub { margin: 0 0 18px; opacity: .75; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+      button {
+        background: #2f2f2f; color: #E5E5E5; border: 1px solid #4a4a4a;
+        border-radius: 10px; padding: 10px 14px; font-size: 14px; cursor: pointer;
+      }
+      button:active { background: #3d3d3d; }
+      #state { font-variant-numeric: tabular-nums; opacity: .9; margin-bottom: 12px; }
+      #log {
+        list-style: none; margin: 0; padding: 12px; background: #1b1b1b;
+        border-radius: 10px; min-height: 90px; font-size: 13px;
+      }
+      #log li { margin-bottom: 6px; opacity: .9; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1>Telegram Triage G2</h1>
+      <p class="sub">Companion page — the triage itself happens on the glasses.
+        Tap on the glasses sends the shown draft; scroll skips a chat.</p>
+      <div id="state">State: loading…</div>
+      <div class="row">
+        <button id="btn-refresh" type="button">Refresh inbox</button>
+        <button id="btn-draft" type="button">Ganti draf</button>
+        <button id="btn-voice" type="button">Rekam balasan suara (mic G2)</button>
+      </div>
+      <ul id="log"></ul>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+    <script>
+      const logEl = document.getElementById('log')
+      const stateEl = document.getElementById('state')
+      function log(msg) {
+        const li = document.createElement('li')
+        li.textContent = new Date().toLocaleTimeString() + ' — ' + msg
+        logEl.prepend(li)
+      }
+      function triage() { return window.__triage }
+      setInterval(() => {
+        const t = triage()
+        if (!t) return
+        const s = t.state()
+        stateEl.textContent =
+          'State: source=' + s.source + ' · chat ' + (s.total ? (s.index + 1) + '/' + s.total : '0') +
+          ' · terkirim ' + s.sentCount + ' · dilewati ' + s.skippedCount
+      }, 1000)
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        triage()?.refresh(); log('Inbox dimuat ulang dari backend.')
+      })
+      document.getElementById('btn-draft').addEventListener('click', () => {
+        triage()?.cycleDraft(); log('Draf diganti (lihat kacamata).')
+      })
+      document.getElementById('btn-voice').addEventListener('click', () => {
+        triage()?.toggleVoice(log)
+      })
+      log('Companion siap. Backend: http://localhost:8787')
+    </script>
+  </body>
+</html>
